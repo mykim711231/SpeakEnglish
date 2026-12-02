@@ -1,0 +1,12 @@
+{
+  "id": "SpeakEnglish",
+  "name": "SpeakEnglish",
+  "description": "영어 회화 PWA",
+  "color": "#3C3B6E",
+  "publicUrl": "https://mykim711231.github.io/SpeakEnglish/",
+  "basePath": "/SpeakEnglish/",
+  "offlineFiles": [
+    "data/course.json"
+  ],
+  "githubOwner": "mykim711231"
+}
