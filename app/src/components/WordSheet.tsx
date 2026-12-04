@@ -4,6 +4,8 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import type { Lesson, Vocab } from '../types/lesson';
 import { formatReading, hasReading } from '../lang/reading';
+import { toneNote } from '../lang/tone';
+import TermText from './TermText';
 import { findAiGloss, type AiGloss } from '../lib/aiGlosses';
 import { lookupWordSenses, type WordSense } from '../lib/dictionary';
 import { createLexicon, findWord, wordKey } from '../lib/wordLookup';
@@ -142,9 +144,10 @@ export default function WordSheet({ lesson, selection, playingText, onPlay, onCl
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {term && wordAudioButton(term)}
-          <p lang={LANG.code} className="break-words font-target text-2xl font-semibold text-slate-900">{term}</p>
+          <p lang={LANG.code} className="break-words font-target text-2xl font-semibold text-slate-900"><TermText term={term} ipa={reading} show={showIpa} /></p>
           {showIpa && hasReading(reading, term) && <p className="text-lg text-slate-700">{formatReading(reading, 'word')}</p>}
         </div>
+        {showIpa && toneNote(term) && <p lang="ko" className="text-sm text-slate-600">성조 · {toneNote(term)}</p>}
 
         {main ? renderSense(main, true) : aiGloss.status === 'ready' && aiGloss.entry ? (
           <ul className="space-y-1">

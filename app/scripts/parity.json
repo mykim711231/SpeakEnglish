@@ -23,6 +23,8 @@
     "src/lang/config.ts",
     "src/lang/reading.ts",
     "src/lang/ruby.ts",
+    "src/lang/stress.ts",
+    "src/lang/tone.ts",
     "src/lang/pronunciation.ts",
     "src/lang/pronunciation-types.ts",
     "src/components/WordSheet.tsx",

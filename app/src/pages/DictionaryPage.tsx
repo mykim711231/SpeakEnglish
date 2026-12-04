@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../components/Icon';
+import TermText from '../components/TermText';
 import { LANG } from '../lang/config';
 import { formatReading, hasReading } from '../lang/reading';
 import { loadAllVocabularyGroups, loadMeta } from '../lib/contentLoader';
@@ -21,7 +22,7 @@ function WordRow({ word, lessonId, playing, onPlay }: { word: Vocab; lessonId: s
         </button>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2">
-            <b lang={LANG.code} className="font-target text-base">{word.term}</b>
+            <b lang={LANG.code} className="font-target text-base"><TermText term={word.term} ipa={word.ipa} show={showIpa} /></b>
             {showIpa && hasReading(word.ipa, word.term) && <span className="text-sm text-slate-600">{formatReading(word.ipa, 'word')}</span>}
             {word.pos && <span className="text-[10px] text-slate-400">{word.pos}</span>}
           </div>

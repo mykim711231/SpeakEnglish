@@ -1,6 +1,8 @@
 import { alignRuby } from '../lang/ruby';
+import TermText from '../components/TermText';
 import { formatReading, hasReading } from '../lang/reading';
 import { LANG } from '../lang/config';
+import { STRESS_LEGEND } from '../lang/stress';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { onPlaybackExit, playbackDelay } from '../lib/playbackLifecycle';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
@@ -255,7 +257,7 @@ export default function LessonPage() {
               <div className="flex items-start gap-2">
                 <button type="button" aria-label="듣기" onClick={() => void playText(tab, i, v.term)} className="grid h-8 w-8 flex-none place-items-center rounded-full bg-brand text-white"><Icon name="speaker" size={14} /></button>
                 <div className="min-w-0">
-                  {showTerm && <p className="font-target text-lg font-semibold"><button lang={LANG.code} type="button" aria-haspopup="dialog" className="cursor-pointer rounded-sm text-left hover:bg-brand-50 hover:underline focus-visible:bg-brand-50" onClick={(event) => openWord({ entry: v, trigger: event.currentTarget })}>{v.term}</button> {settings.showIpa && hasReading(v.ipa, v.term) && <span className="font-sans text-sm text-slate-600">{formatReading(v.ipa, 'word')}</span>} {v.pos && <span className="font-sans text-xs text-slate-500">{v.pos}</span>}</p>}
+                  {showTerm && <p className="font-target text-lg font-semibold"><button lang={LANG.code} type="button" aria-haspopup="dialog" className="cursor-pointer rounded-sm text-left hover:bg-brand-50 hover:underline focus-visible:bg-brand-50" onClick={(event) => openWord({ entry: v, trigger: event.currentTarget })}><TermText term={v.term} ipa={v.ipa} show={settings.showIpa} /></button> {settings.showIpa && hasReading(v.ipa, v.term) && <span className="font-sans text-sm text-slate-600">{formatReading(v.ipa, 'word')}</span>} {v.pos && <span className="font-sans text-xs text-slate-500">{v.pos}</span>}</p>}
                   {showKorean && <p className="text-sm text-slate-700">{v.meaning}</p>}
                   {v.nuance && <p className="text-xs font-medium text-brand mt-1">{v.nuance}</p>}
                   {!stage && v.example && (
@@ -329,12 +331,12 @@ export default function LessonPage() {
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={!!stage} aria-pressed={showTarget} className={chip(showTarget)} onClick={() => settings.toggle('showTarget')}>영어</button>
         <button type="button" disabled={!!stage} aria-pressed={showKorean} className={chip(showKorean)} onClick={() => settings.toggle('showKo')}>한글</button>
-        {(LANG.dialogueReading || isVocabulary) && <button type="button" disabled={!!stage} aria-pressed={settings.showIpa} className={chip(settings.showIpa)} onClick={() => settings.toggle('showIpa')}>IPA</button>}
+        {(LANG.dialogueReading || isVocabulary) && (() => { const key = isVocabulary ? 'showIpa' : 'showDialogueReading'; return <button type="button" disabled={!!stage} aria-pressed={settings[key]} className={chip(settings[key])} onClick={() => settings.toggle(key)}>IPA</button>; })()}
         {!isVocabulary && <button type="button" aria-pressed={settings.showChunks} className={chip(settings.showChunks)} onClick={() => settings.toggle('showChunks')}>의미단위</button>}
         {playing && !playing.sequence && <span className="self-center text-xs text-slate-500">재생 중</span>}
       </div>
       {!stage && settings.showTarget && (
-        <p className="text-xs text-slate-600">영어 단어를 누르면 뜻과 발음을 볼 수 있어요. <Link to="/dictionary" className="font-semibold text-brand underline">단어장에서 묶음 암기</Link></p>
+        <p className="text-xs text-slate-600">영어 단어를 누르면 뜻과 발음을 볼 수 있어요. <Link to="/dictionary" className="font-semibold text-brand underline">단어장에서 묶음 암기</Link>{settings.showIpa && STRESS_LEGEND && <> {STRESS_LEGEND}</>}</p>
       )}
       {!stage && tabDialogs.length > 0 && (
         <p className="text-xs text-slate-600">이해도 표시를 누르면 ✓ 이해했어요, ? 헷갈려요, ! 다시 볼래요 순서로 바뀌어요. !에서 한 번 더 누르면 표시가 지워져요. <Link to="/review#sentence-marks-heading" className="font-semibold text-brand underline">표시한 문장 보기</Link></p>
@@ -360,7 +362,7 @@ export default function LessonPage() {
                     const current = playing?.kind === dialog.kind && playing.idx === index;
                     const lineShowTarget = showTarget && (!stage?.recall || current);
                     return (
-                      <DialogueLine key={i} turn={t} markId={sentenceMarkId(lesson.id, dialog.kind, t.tl)} playing={current} showTarget={lineShowTarget} showReading={LANG.dialogueReading && settings.showIpa} showKo={showKorean} showChunks={settings.showChunks} onPlay={() => void playText(dialog.kind, index, t.tl, t.speaker)} onWord={openWord} location={location(dialog.kind, index)} />
+                      <DialogueLine key={i} turn={t} markId={sentenceMarkId(lesson.id, dialog.kind, t.tl)} playing={current} showTarget={lineShowTarget} showReading={LANG.dialogueReading && settings.showDialogueReading} readingMode={!settings.fadeReading || lesson.level <= 2 ? 'show' : lesson.level === 3 ? 'tap' : 'hide'} showKo={showKorean} showChunks={settings.showChunks} onPlay={() => void playText(dialog.kind, index, t.tl, t.speaker)} onWord={openWord} location={location(dialog.kind, index)} />
                     );
                   })}
                 </section>
@@ -417,12 +419,14 @@ function DialogText({ text }: { text: string }) {
     : part);
 }
 
-function DialogueLine({ turn, markId, playing, showTarget, showReading, showKo, showChunks, onPlay, onWord, location }: {
+function DialogueLine({ turn, markId, playing, showTarget, showReading: readingOn, readingMode, showKo, showChunks, onPlay, onWord, location }: {
   turn: Turn;
   markId: string;
   playing: boolean;
   showTarget: boolean;
   showReading: boolean;
+  /** show: 항상, tap: 줄마다 눌러서 보기, hide: 숨김(수준별 발음 줄이기). */
+  readingMode: 'show' | 'tap' | 'hide';
   showKo: boolean;
   showChunks: boolean;
   onPlay: () => void;
@@ -430,6 +434,8 @@ function DialogueLine({ turn, markId, playing, showTarget, showReading, showKo, 
   location: { id: string; tabIndex: number | undefined; 'data-expression-match': boolean | undefined };
 }) {
   const shown = turn.chunks.join(showChunks ? ' / ' : ' ');
+  const [revealed, setRevealed] = useState(false);
+  const showReading = readingOn && (readingMode === 'show' || (readingMode === 'tap' && revealed));
   const ruby = useMemo(() => (showReading ? alignRuby(shown, turn.reading) : null), [showReading, shown, turn.reading]);
   return (
     <div {...location} aria-current={playing || undefined} className={`rounded-xl border p-3 ${playing ? 'border-brand bg-brand-50' : 'border-slate-200 bg-white'}`}>
@@ -442,6 +448,11 @@ function DialogueLine({ turn, markId, playing, showTarget, showReading, showKo, 
           <p className="text-xs text-slate-500">{turn.speaker}</p>
           {showTarget && <WordText text={shown} ruby={ruby} className="font-target text-xl leading-snug" onSelect={onWord} />}
           {showTarget && showReading && turn.reading && !ruby && <p lang="ko" className="text-base leading-snug text-slate-600">{formatReading(turn.reading)}</p>}
+          {showTarget && readingOn && readingMode === 'tap' && turn.reading && (
+            <button type="button" aria-pressed={revealed} onClick={() => setRevealed((v) => !v)} className="mt-1 rounded-full border border-slate-300 px-2 py-0.5 text-xs text-slate-600">
+              {revealed ? `${LANG.readingLabel} 숨기기` : `${LANG.readingLabel} 보기`}
+            </button>
+          )}
           {showKo && <p className="text-sm text-slate-600">{turn.ko}</p>}
         </div>
       </div>

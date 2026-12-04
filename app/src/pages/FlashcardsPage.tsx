@@ -1,3 +1,4 @@
+import TermText from '../components/TermText';
 import { formatReading, hasReading } from '../lang/reading';
 import { LANG } from '../lang/config';
 import { useEffect, useMemo, useState } from 'react';
@@ -136,7 +137,7 @@ export default function FlashcardsPage() {
   const sourceText = current && (
     <div>
       <div className="flex items-center justify-center gap-2">
-        <p lang={LANG.code} className="font-target text-xl font-semibold">{current.term}</p>
+        <p lang={LANG.code} className="font-target text-xl font-semibold"><TermText term={current.term} ipa={current.reading} show={showIpa} /></p>
         <button type="button" aria-label="발음 듣기" onClick={() => { if (current.speaker === 'B') void speakDialogueB(current.term); else void speakAsync(current.term); }} className="shrink-0 rounded-full p-2 text-brand">
           <Icon name="speaker" size={18} />
         </button>

@@ -14,8 +14,7 @@
     "verify:parity": "node scripts/verify-parity.mjs",
     "verify:release": "node scripts/verify-release.mjs",
     "build": "npm run build:content && node scripts/verify-dict.mjs --strict && tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "predev": "npm run build:content"
+    "preview": "vite preview"
   },
   "dependencies": {
     "react": "^18.3.1",
