@@ -47,7 +47,7 @@
 | Lv.2 | 3. 현지 생활 | 3 | 인터넷 설치 신청하기 | [원고](Markdown/vol3/vol3-03.md) |
 | Lv.2 | 3. 현지 생활 | 4 | 휴대폰 요금제 가입하기 | [원고](Markdown/vol3/vol3-04.md) |
 | Lv.2 | 3. 현지 생활 | 5 | 은행 계좌 만들기 | [원고](Markdown/vol3/vol3-05.md) |
-| Lv.2 | 3. 현지 생활 | 6 | 주민 등록 신청하기 | [원고](Markdown/vol3/vol3-06.md) |
+| Lv.2 | 3. 현지 생활 | 6 | 시 주민 신분증 신청하기 | [원고](Markdown/vol3/vol3-06.md) |
 | Lv.2 | 3. 현지 생활 | 7 | 쓰레기 분리수거 문의하기 | [원고](Markdown/vol3/vol3-07.md) |
 | Lv.2 | 3. 현지 생활 | 8 | 수도·전기 문제 신고하기 | [원고](Markdown/vol3/vol3-08.md) |
 | Lv.2 | 3. 현지 생활 | 9 | 집 수리 요청하기 | [원고](Markdown/vol3/vol3-09.md) |
